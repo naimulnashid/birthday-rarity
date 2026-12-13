@@ -1,0 +1,12 @@
+.git
+.github
+docs
+scripts
+README.md
+CHANGELOG.md
+CONTRIBUTING.md
+SECURITY.md
+LICENSE
+wrangler.jsonc
+data/*.csv
+data/*.xlsx
