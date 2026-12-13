@@ -11,9 +11,10 @@
   <script>
     (function(){
       var mq=window.matchMedia('(prefers-color-scheme: light)');
+      function urlTheme(){var m=location.search.match(/[?&]theme=(dark|light)(?:&|$)/);return m?m[1]:null}
       function choice(){try{var v=localStorage.getItem('onyx.theme.v1');return v==='light'||v==='system'?v:'dark'}catch(e){return 'dark'}}
       function apply(){
-        var c=choice(),t=c==='system'?(mq.matches?'light':'dark'):c,d=document.documentElement;
+        var u=urlTheme(),c=choice(),t=u||(c==='system'?(mq.matches?'light':'dark'):c),d=document.documentElement;
         d.setAttribute('data-theme',t);d.style.colorScheme=t;
         var m=document.querySelector('meta[name="theme-color"]'),bg=getComputedStyle(d).getPropertyValue('--canvas').trim();
         if(m&&bg)m.setAttribute('content',bg);
