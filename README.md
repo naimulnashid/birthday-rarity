@@ -3,6 +3,7 @@
 [![CI](https://github.com/naimulnashid/birthday-rarity/actions/workflows/ci.yml/badge.svg)](https://github.com/naimulnashid/birthday-rarity/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/naimulnashid/birthday-rarity)](https://github.com/naimulnashid/birthday-rarity/releases/latest)
 [![MIT license](https://img.shields.io/github/license/naimulnashid/birthday-rarity)](LICENSE)
+[![Website](https://img.shields.io/badge/website-live-8b5cf6)](https://birthday-rarity.pages.dev)
 
 An interactive 366-day birthday frequency explorer built on official open-government birth datasets across 7 countries. Pick any calendar date—or a specific birth year—to see its exact rank, 12-step calendar heatmap, monthly seasonality, and generate a shareable social photo card.
 
