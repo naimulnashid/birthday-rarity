@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="violet">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1024">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Explore how common or rare any birthday is across all 366 days of the year.">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <title>How common is your birthday?</title>
+  <script>
+    (function(){
+      var mq=window.matchMedia('(prefers-color-scheme: light)');
+      function choice(){try{var v=localStorage.getItem('onyx.theme.v1');return v==='light'||v==='system'?v:'dark'}catch(e){return 'dark'}}
+      function apply(){
+        var c=choice(),t=c==='system'?(mq.matches?'light':'dark'):c,d=document.documentElement;
+        d.setAttribute('data-theme',t);d.style.colorScheme=t;
+        var m=document.querySelector('meta[name="theme-color"]'),bg=getComputedStyle(d).getPropertyValue('--canvas').trim();
+        if(m&&bg)m.setAttribute('content',bg);
+      }
+      apply();
+      if(mq.addEventListener)mq.addEventListener('change',apply);
+      window.addEventListener('storage',function(e){if(e.key==='onyx.theme.v1')apply()});
+      document.addEventListener('DOMContentLoaded',apply);
+      window.__onyxTheme=apply;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="onyx.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <rect x="8" y="14" width="3" height="3" rx="0.5" fill="currentColor" stroke="none"></rect>
+              <rect x="13" y="14" width="3" height="3" rx="0.5" fill="currentColor" stroke="none" opacity="0.45"></rect>
+            </svg>
+          </span>
+          <span class="brand-name">Birthday Rarity</span>
+        </div>
+
+        <nav class="topbar-tabs" id="country-tabs" aria-label="Country dataset"></nav>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="primary-btn" id="btn-copy">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy result</span>
+        </button>
+
+        <span class="topbar-sep" aria-hidden="true"></span>
+
+        <button type="button" class="icon-btn" id="btn-theme" aria-label="Switch theme" title="Switch theme">
+          <svg class="icon-sun" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="page-head" aria-labelledby="main-heading">
+      <div class="page-head-row">
+        <h1 id="main-heading" class="onyx-h1" tabindex="-1">How common is your birthday?</h1>
+
+        <form class="picker-controls" id="birthday-form" novalidate>
+          <div class="picker-selects">
+            <div class="field">
+              <label for="month-select" class="visually-hidden">Month</label>
+              <select id="month-select" name="month" aria-label="Month"></select>
+            </div>
+            <div class="field">
+              <label for="day-select" class="visually-hidden">Day</label>
+              <select id="day-select" name="day" aria-label="Day"></select>
+            </div>
+            <div class="field" id="year-field" hidden>
+              <label for="year-select" class="visually-hidden">Birth year (optional)</label>
+              <select id="year-select" name="year" aria-label="Birth year (optional)"></select>
+            </div>
+          </div>
+
+          <div class="quick-chips" role="group" aria-label="Quick date presets">
+            <button type="button" class="chip-btn" id="btn-random">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 3 21 3 21 8"></polyline>
+                <line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline>
+                <line x1="15" y1="15" x2="21" y2="21"></line>
+                <line x1="4" y1="4" x2="9" y2="9"></line>
+              </svg>
+              <span>Surprise me</span>
+            </button>
+            <button type="button" class="chip-btn" id="btn-today">Today</button>
+            <button type="button" class="chip-btn" id="btn-common">Most common</button>
+            <button type="button" class="chip-btn" id="btn-rarest">Rarest</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Hero Headline Card -->
+    <section class="card hero-card" aria-labelledby="result-date-heading">
+      <div class="hero-top">
+        <div class="hero-identity">
+          <div class="hero-title-row">
+            <h2 id="result-date-heading" class="onyx-h1 result-date">September 9</h2>
+            <span class="tier-badge" id="tier-badge">Peak Season</span>
+            <span class="measure-badge" id="measure-badge" hidden>
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <span>Resident-count estimate</span>
+            </span>
+            <div class="era-switch" id="era-switch" role="group" aria-label="Dataset variant" hidden></div>
+          </div>
+          <p class="hero-fact" id="result-fact"></p>
+        </div>
+
+        <div class="hero-rank-block">
+          <div class="onyx-hero rank-number" id="rank-number">#1</div>
+          <div class="rank-denom" id="rank-denom">of 366 days</div>
+        </div>
+      </div>
+
+      <div class="meter-block">
+        <div class="meter-labels">
+          <span class="meter-end" id="meter-rarest-label">Rarest (#366)</span>
+          <span class="meter-current" id="percentile-label">The #1 most common birthday of the year</span>
+          <span class="meter-end">Most common (#1)</span>
+        </div>
+        <div class="meter-track" aria-hidden="true">
+          <div class="meter-thumb" id="meter-thumb"></div>
+        </div>
+      </div>
+
+      <div class="hero-footer">
+        <span class="hero-meta" id="stat-conception">Est. conception: ~17 Dec</span>
+        <div class="hero-footer-actions">
+          <button type="button" class="secondary-btn" id="btn-open-card">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <circle cx="9" cy="9" r="2"></circle>
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+            </svg>
+            <span>Share card</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Score Cards -->
+    <section class="score-grid" aria-label="Birthday statistics">
+      <article class="card score-card">
+        <div class="score-head">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span class="onyx-label" id="stat-primary-label">Avg. U.S. births</span>
+        </div>
+        <div class="score-figure">
+          <strong class="onyx-stat" id="stat-us-births">12,344</strong>
+          <span class="score-unit" id="stat-primary-unit">/day</span>
+        </div>
+        <div class="score-sub" id="stat-us-sub">Yearly average: 11,152/day</div>
+      </article>
+
+      <article class="card score-card">
+        <div class="score-head">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span class="onyx-label" id="stat-twins-label">Global birthday twins</span>
+        </div>
+        <div class="score-figure">
+          <strong class="onyx-stat" id="stat-global-twins">24.9M</strong>
+          <span class="score-unit" id="stat-twins-unit">people</span>
+        </div>
+        <div class="score-sub" id="stat-twins-sub">Scaled to 8.2B world population</div>
+      </article>
+
+      <article class="card score-card">
+        <div class="score-head">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+          <span class="onyx-label">Vs. typical day</span>
+        </div>
+        <div class="score-figure">
+          <strong class="onyx-stat" id="stat-vs-avg">+10.8%</strong>
+        </div>
+        <div class="score-sub" id="stat-tier-desc">One of the most popular birthdays of the year.</div>
+      </article>
+    </section>
+
+    <!-- 366-Day Calendar Heatmap -->
+    <section class="card heatmap-section" aria-labelledby="heatmap-heading">
+      <div class="card-head">
+        <h2 id="heatmap-heading" class="onyx-h2">Every day of the year</h2>
+        <div class="inspector-readout" id="heatmap-inspector">
+          <span class="inspector-date" id="inspector-date">September 9</span>
+          <span class="inspector-sep" aria-hidden="true">&middot;</span>
+          <span class="inspector-rank" id="inspector-rank">#1 of 366</span>
+          <span class="inspector-sep" aria-hidden="true">&middot;</span>
+          <span class="inspector-births" id="inspector-births">12,344/day</span>
+        </div>
+      </div>
+
+      <figure class="heatmap-figure">
+        <div class="heatmap-grid" id="heatmap-grid" role="group" aria-label="366-day birthday commonality calendar"></div>
+        <figcaption class="heatmap-legend-row">
+          <span class="legend-summary" id="heatmap-summary">366 calendar days · 12-step violet scale</span>
+          <div class="legend" aria-label="12-step violet color scale from rarest to most common">
+            <span class="legend-text">Rarer</span>
+            <span class="legend-swatches" aria-hidden="true">
+              <span class="swatch hm-1"></span>
+              <span class="swatch hm-2"></span>
+              <span class="swatch hm-3"></span>
+              <span class="swatch hm-4"></span>
+              <span class="swatch hm-5"></span>
+              <span class="swatch hm-6"></span>
+              <span class="swatch hm-7"></span>
+              <span class="swatch hm-8"></span>
+              <span class="swatch hm-9"></span>
+              <span class="swatch hm-10"></span>
+              <span class="swatch hm-11"></span>
+              <span class="swatch hm-12"></span>
+            </span>
+            <span class="legend-text">More common</span>
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Lower Two-Column Grid -->
+    <div class="two-col-grid">
+      <section class="card" aria-labelledby="months-heading">
+        <div class="card-head">
+          <h2 id="months-heading" class="onyx-h2">Births by month</h2>
+          <span class="card-head-stat" id="months-peak">Busiest September · 11,930/day</span>
+        </div>
+        <div class="month-bars" id="month-bars"></div>
+      </section>
+
+      <section class="card" aria-labelledby="extremes-heading">
+        <div class="card-head">
+          <h2 id="extremes-heading" class="onyx-h2">The extremes</h2>
+          <span class="card-head-stat">Top 10 &amp; bottom 10</span>
+        </div>
+
+        <div class="extremes-columns">
+          <div>
+            <h3 class="onyx-label extremes-subheading">Most common</h3>
+            <ol class="extremes-list" id="list-most-common" role="list"></ol>
+          </div>
+          <div>
+            <h3 class="onyx-label extremes-subheading">Rarest</h3>
+            <ol class="extremes-list" id="list-rarest" role="list"></ol>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span id="footer-source">Local only · U.S. CDC (1994–1999) &amp; SSA (2000–2014) daily births</span>
+      <span>&copy; <span id="footer-year">2026</span> Naimul Nashid. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <dialog id="share-dialog" class="onyx-dialog" aria-labelledby="share-dialog-title">
+    <div class="dialog-head">
+      <h2 id="share-dialog-title" class="onyx-h2">Share photo card</h2>
+      <button type="button" class="icon-btn" id="btn-close-card" aria-label="Close dialog" title="Close">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="card-preview-stage">
+        <canvas id="share-card-canvas" class="share-card-canvas"></canvas>
+      </div>
+
+      <div class="card-controls">
+        <div class="control-group">
+          <label for="card-name-input" class="onyx-label">Name (optional)</label>
+          <input
+            type="text"
+            id="card-name-input"
+            class="onyx-input"
+            maxlength="36"
+            placeholder="Your name"
+            autocomplete="given-name"
+          >
+        </div>
+
+        <div class="control-group">
+          <span class="onyx-label">Format</span>
+          <div class="control-chips" id="card-format-group" role="group" aria-label="Card format">
+            <button type="button" class="chip-btn is-active" data-format="square" aria-pressed="true">Square (1:1)</button>
+            <button type="button" class="chip-btn" data-format="landscape" aria-pressed="false">Wide (16:9)</button>
+            <button type="button" class="chip-btn" data-format="story" aria-pressed="false">Story (9:16)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="onyx-label">Card theme</span>
+          <div class="control-chips" id="card-theme-group" role="group" aria-label="Card theme">
+            <button type="button" class="chip-btn is-active" data-card-theme="dark" aria-pressed="true">Dark</button>
+            <button type="button" class="chip-btn" data-card-theme="light" aria-pressed="false">Light</button>
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button type="button" class="secondary-btn" id="btn-card-copy">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy image</span>
+          </button>
+          <button type="button" class="secondary-btn" id="btn-card-download">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download PNG</span>
+          </button>
+          <button type="button" class="primary-btn" id="btn-card-share">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <span>Share</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
