@@ -69,7 +69,6 @@ const monthBarsContainer = document.getElementById('month-bars');
 const monthsPeak = document.getElementById('months-peak');
 const listMostCommon = document.getElementById('list-most-common');
 const listRarest = document.getElementById('list-rarest');
-const footerSource = document.getElementById('footer-source');
 const footerYear = document.getElementById('footer-year');
 const toastEl = document.getElementById('toast');
 const liveAnnouncer = document.getElementById('live-announcer');
@@ -314,7 +313,6 @@ function applyDatasetToView({ updateUrl = true, announceChange = false } = {}) {
   heatmapSummary.textContent = currentDataset.isSingleYear
     ? `${currentDataset.name} · ${currentDataset.selectedYear} (${currentDataset.totalDays} days) · 12-step violet scale`
     : `${currentDataset.name} (${currentDataset.years}) · 12-step violet scale`;
-  footerSource.textContent = `Local only · ${currentDataset.source}`;
 
   updateHeatmapCells();
   renderMonthlyBars();
