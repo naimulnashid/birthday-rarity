@@ -152,7 +152,7 @@ function formatValueWithUnit(value, dataset) {
    Theme Toggle (Onyx onyx.theme.v1)
    ========================================================================== */
 function syncThemeButtonLabel() {
-  const active = document.documentElement.getAttribute('data-theme') || 'dark';
+  const active = document.documentElement.getAttribute('data-theme') || 'light';
   const next = active === 'dark' ? 'light' : 'dark';
   const label = `Switch to ${next} theme`;
   btnTheme.setAttribute('aria-label', label);
@@ -160,7 +160,7 @@ function syncThemeButtonLabel() {
 }
 
 function toggleTheme() {
-  const active = document.documentElement.getAttribute('data-theme') || 'dark';
+  const active = document.documentElement.getAttribute('data-theme') || 'light';
   const next = active === 'dark' ? 'light' : 'dark';
   try {
     localStorage.setItem(THEME_KEY, next);
@@ -785,7 +785,7 @@ function syncCardFormatButtons() {
 }
 
 async function openShareDialog() {
-  cardTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  cardTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   syncCardThemeButtons();
   syncCardFormatButtons();
 

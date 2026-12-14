@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-accent="violet">
+<html lang="en" data-accent="violet" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=1024">
-  <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#000000">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#e6e6ea">
   <meta name="description" content="Explore how common or rare any birthday is across all 366 days of the year.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -13,7 +13,7 @@
     (function(){
       var mq=window.matchMedia('(prefers-color-scheme: light)');
       function urlTheme(){var m=location.search.match(/[?&]theme=(dark|light)(?:&|$)/);return m?m[1]:null}
-      function choice(){try{var v=localStorage.getItem('onyx.theme.v1');return v==='light'||v==='system'?v:'dark'}catch(e){return 'dark'}}
+      function choice(){try{var v=localStorage.getItem('onyx.theme.v1');return v==='dark'||v==='system'?v:'light'}catch(e){return 'light'}}
       function apply(){
         var u=urlTheme(),c=choice(),t=u||(c==='system'?(mq.matches?'light':'dark'):c),d=document.documentElement;
         d.setAttribute('data-theme',t);d.style.colorScheme=t;
@@ -244,7 +244,9 @@
       </div>
 
       <figure class="heatmap-figure">
-        <div class="heatmap-grid" id="heatmap-grid" role="group" aria-label="366-day birthday commonality calendar"></div>
+        <div class="heatmap-scroll">
+          <div class="heatmap-grid" id="heatmap-grid" role="group" aria-label="366-day birthday commonality calendar"></div>
+        </div>
         <figcaption class="heatmap-legend-row">
           <span class="legend-summary" id="heatmap-summary">366 calendar days · 12-step violet scale</span>
           <div class="legend" aria-label="12-step violet color scale from rarest to most common">
