@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#e6e6ea">
-  <meta name="description" content="Explore how common or rare any birthday is across all 366 days of the year.">
+  <meta name="description" content="Explore how rare your birthday is across all 366 days of the year using official government birth records.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <title>How common is your birthday?</title>
+  <title>Birthday Rarity</title>
   <script>
     (function(){
       var mq=window.matchMedia('(prefers-color-scheme: light)');
@@ -91,7 +93,7 @@
   <main class="container main-content">
     <section class="page-head" aria-labelledby="main-heading">
       <div class="page-head-row">
-        <h1 id="main-heading" class="onyx-h1" tabindex="-1">How common is your birthday?</h1>
+        <h1 id="main-heading" class="onyx-h1" tabindex="-1">How rare is your birthday?</h1>
 
         <form class="picker-controls" id="birthday-form" novalidate>
           <div class="picker-bar">
@@ -281,7 +283,7 @@
 
       <figure class="heatmap-figure" id="heatmap-figure">
         <div class="heatmap-scroll" id="heatmap-scroll">
-          <div class="heatmap-grid" id="heatmap-grid" role="group" aria-label="366-day birthday commonality calendar"></div>
+          <div class="heatmap-grid" id="heatmap-grid" role="group" aria-label="366-day birthday rarity calendar"></div>
         </div>
         <div class="heatmap-tooltip" id="heatmap-tooltip" role="tooltip" hidden></div>
         <figcaption class="heatmap-legend-row">

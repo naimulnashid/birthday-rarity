@@ -876,7 +876,7 @@ function selectBirthday(month, day, { updateUrl = true, announceSelection = fals
   btnCommon.classList.toggle('is-active', currentKey === currentDataset.mostCommon.key);
   btnRarest.classList.toggle('is-active', currentKey === currentDataset.rarest.key);
 
-  document.title = `${entry.label} (#${entry.rank} · ${currentDataset.shortName}) | Birthday Rarity`;
+  document.title = 'Birthday Rarity';
 
   if (updateUrl) {
     const url = new URL(window.location.href);
@@ -1049,7 +1049,7 @@ function wireShareDialog() {
     const file = new File([blob], filename, { type: 'image/png' });
     const text = entry
       ? `${entry.label} ranks #${entry.rank} of ${currentDataset.totalDays} (${currentDataset.name})`
-      : 'How common is your birthday?';
+      : 'How rare is your birthday?';
 
     if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
@@ -1215,3 +1215,9 @@ function init() {
 }
 
 init();
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
