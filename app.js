@@ -33,7 +33,7 @@ const yearResetLabel = document.getElementById('year-reset-label');
 const resultDateHeading = document.getElementById('result-date-heading');
 const rankNumber = document.getElementById('rank-number');
 const rankDenom = document.getElementById('rank-denom');
-const meterRarestLabel = document.getElementById('meter-rarest-label');
+const meterCommonLabel = document.getElementById('meter-common-label');
 const percentileLabel = document.getElementById('percentile-label');
 const meterThumb = document.getElementById('meter-thumb');
 const meterThumbCompare = document.getElementById('meter-thumb-compare');
@@ -136,9 +136,9 @@ function showToast(message) {
   }, 2400);
 }
 
-/** Map rank onto 12 monochrome violet steps (1 = rarest, 12 = most common) */
+/** Map rarity rank (#1 = rarest, #366 = most common) onto 12 frequency steps (1 = lowest births, 12 = highest births) */
 function getHeatStep(rank, totalDays) {
-  return Math.min(12, Math.max(1, Math.ceil(((totalDays + 1 - rank) / totalDays) * 12)));
+  return Math.min(12, Math.max(1, Math.ceil((rank / totalDays) * 12)));
 }
 
 function formatCompactCount(n) {
@@ -612,8 +612,8 @@ function renderMonthlyBars() {
 }
 
 function renderExtremes() {
-  const top10 = currentDataset.sorted.slice(0, 10);
-  const bottom10 = currentDataset.sorted.slice(-10).reverse();
+  const rarest10 = currentDataset.sorted.slice(0, 10);
+  const mostCommon10 = currentDataset.sorted.slice(-10).reverse();
 
   const populateList = (container, items) => {
     container.innerHTML = '';
@@ -637,8 +637,8 @@ function renderExtremes() {
     container.appendChild(frag);
   };
 
-  populateList(listMostCommon, top10);
-  populateList(listRarest, bottom10);
+  populateList(listRarest, rarest10);
+  populateList(listMostCommon, mostCommon10);
 }
 
 /* ==========================================================================
@@ -661,7 +661,7 @@ function renderWorldComparison(month, day) {
   if (items.length > 0) {
     const top = items[0];
     const bottom = items[items.length - 1];
-    worldSummary.textContent = `Most common in ${top.ds.shortName} (#${top.entry.rank}) · Rarest in ${bottom.ds.shortName} (#${bottom.entry.rank})`;
+    worldSummary.textContent = `Rarest in ${top.ds.shortName} (#${top.entry.rank}) · Most common in ${bottom.ds.shortName} (#${bottom.entry.rank})`;
   }
 
   worldGrid.innerHTML = '';
@@ -673,14 +673,14 @@ function renderWorldComparison(month, day) {
     const isCurrent = activeParent === ds.id;
     btn.className = `world-tile${isCurrent ? ' is-current' : ''}`;
     btn.title = `Switch to ${ds.name} (${ds.years})`;
-    const step = getHeatStep(entry.rank, ds.totalDays);
-    const barW = Math.max(8, entry.commonalityPct);
+    const rarityStep = Math.min(12, Math.max(1, Math.ceil(((ds.totalDays + 1 - entry.rank) / ds.totalDays) * 12)));
+    const barW = Math.max(8, entry.rarityPct);
 
     btn.innerHTML = `
       <span class="world-tile-country">${ds.shortName}</span>
       <span class="world-tile-rank">#${entry.rank}</span>
       <span class="world-tile-bar" aria-hidden="true">
-        <span class="world-tile-bar-fill hm-${step}" style="width: ${barW}%"></span>
+        <span class="world-tile-bar-fill hm-${rarityStep}" style="width: ${barW}%"></span>
       </span>
       <span class="world-tile-delta">${formatSignedPercent(entry.vsAveragePct)}</span>
     `;
@@ -761,11 +761,11 @@ function updateCompareUI() {
 
   const diff = secondary.rank - primary.rank;
   const absDiff = Math.abs(diff);
-  const relation = diff > 0
+  const relation = diff < 0
     ? `${absDiff} ${absDiff === 1 ? 'spot' : 'spots'} rarer than ${primary.shortLabel}`
     : `${absDiff} ${absDiff === 1 ? 'spot' : 'spots'} more common than ${primary.shortLabel}`;
 
-  compareSummary.innerHTML = `<strong>${secondary.label}</strong> ranks <strong>#${secondary.rank}</strong> (${formatValueWithUnit(secondary.avgBirths, currentDataset)}) &mdash; ${relation}.`;
+  compareSummary.innerHTML = `<strong>${secondary.label}</strong> ranks <strong>#${secondary.rank}</strong> rarest (${formatValueWithUnit(secondary.avgBirths, currentDataset)}) &mdash; ${relation}.`;
 }
 
 /* ==========================================================================
@@ -801,25 +801,25 @@ function selectBirthday(month, day, { updateUrl = true, announceSelection = fals
   rankNumber.classList.add('is-updating');
   rankNumber.textContent = `#${entry.rank}`;
   rankDenom.textContent = currentDataset.isSingleYear
-    ? `of ${totalDays} days in ${currentDataset.selectedYear}`
-    : `of ${totalDays} days`;
-  meterRarestLabel.textContent = `Rarest (#${totalDays})`;
+    ? `rarest of ${totalDays} days in ${currentDataset.selectedYear}`
+    : `rarest of ${totalDays} days`;
+  meterCommonLabel.textContent = `Most common (#${totalDays})`;
 
   if (entry.rank === 1) {
     percentileLabel.textContent = currentDataset.isSingleYear
-      ? `The busiest day of ${currentDataset.selectedYear} in ${currentDataset.name}`
-      : `The #1 most common birthday in ${currentDataset.name}`;
+      ? `The quietest day of ${currentDataset.selectedYear} in ${currentDataset.name}`
+      : `The #1 rarest birthday in ${currentDataset.name}`;
   } else if (entry.rank === totalDays) {
     percentileLabel.textContent = currentDataset.isSingleYear
-      ? `The quietest day of ${currentDataset.selectedYear} in ${currentDataset.name}`
-      : `The rarest calendar birthday in ${currentDataset.name}`;
-  } else if (!currentDataset.isSingleYear && entry.rank === 365) {
+      ? `The busiest day of ${currentDataset.selectedYear} in ${currentDataset.name}`
+      : `The most common birthday in ${currentDataset.name}`;
+  } else if (!currentDataset.isSingleYear && entry.rank === 2) {
     percentileLabel.textContent = 'Rarest everyday birthday (only Feb 29 is rarer)';
   } else {
-    const pctText = entry.commonalityPct === 0 ? '<1' : String(entry.commonalityPct);
+    const pctText = entry.rarityPct === 0 ? '<1' : String(entry.rarityPct);
     percentileLabel.textContent = currentDataset.isSingleYear
-      ? `Busier than ${pctText}% of days in ${currentDataset.selectedYear}`
-      : `More common than ${pctText}% of birthdays`;
+      ? `Quieter than ${pctText}% of days in ${currentDataset.selectedYear}`
+      : `Rarer than ${pctText}% of birthdays`;
   }
 
   const thumbPct = Math.min(98, Math.max(2, entry.commonalityPct));

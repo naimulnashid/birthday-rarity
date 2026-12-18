@@ -1,4 +1,4 @@
-const CACHE_NAME = 'birthday-rarity-v1';
+const CACHE_NAME = 'birthday-rarity-v2';
 
 const APP_SHELL = [
   './',

@@ -62,7 +62,7 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 function getHeatStep(rank, totalDays) {
-  return Math.min(12, Math.max(1, Math.ceil(((totalDays + 1 - rank) / totalDays) * 12)));
+  return Math.min(12, Math.max(1, Math.ceil((rank / totalDays) * 12)));
 }
 
 function formatCompactCount(n) {
@@ -329,7 +329,7 @@ export function renderShareCard(canvas, { dataset, entry, name = '', format = 's
   ctx.font = `700 ${rankFontSize}px ${fontFamily}`;
   const rankNumW = ctx.measureText(`#${entry.rank}`).width;
   ctx.font = `500 ${isWide ? 20 : 24}px ${fontFamily}`;
-  const rankDenomW = ctx.measureText(`of ${dataset.totalDays} days`).width;
+  const rankDenomW = ctx.measureText(`rarest of ${dataset.totalDays}`).width;
   const rankBlockW = Math.max(rankNumW, rankDenomW) + 32;
   const leftMaxW = innerW - rankBlockW;
 
@@ -385,16 +385,16 @@ export function renderShareCard(canvas, { dataset, entry, name = '', format = 's
 
   ctx.font = `500 ${isWide ? 20 : 24}px ${fontFamily}`;
   ctx.fillStyle = pal.textDim;
-  ctx.fillText(`of ${dataset.totalDays} days`, x0 + innerW, rowY + rankFontSize - (isWide ? 8 : 6));
+  ctx.fillText(`rarest of ${dataset.totalDays}`, x0 + innerW, rowY + rankFontSize - (isWide ? 8 : 6));
 
   // Percentile Meter
   const meterY = badgeY + (isWide ? 56 : isStory ? 90 : 70);
   const pctText =
     entry.rank === 1
-      ? `The #1 most common birthday in ${dataset.name}`
+      ? `The #1 rarest birthday in ${dataset.name}`
       : entry.rank === dataset.totalDays
-        ? `The rarest calendar birthday in ${dataset.name}`
-        : `More common than ${entry.commonalityPct === 0 ? '<1' : entry.commonalityPct}% of days`;
+        ? `The most common birthday in ${dataset.name}`
+        : `Rarer than ${entry.rarityPct === 0 ? '<1' : entry.rarityPct}% of days`;
 
   ctx.font = `600 ${isWide ? 18 : 22}px ${fontFamily}`;
   ctx.fillStyle = pal.text;
@@ -533,8 +533,8 @@ export function renderShareCard(canvas, { dataset, entry, name = '', format = 's
         ctx.fillText('BIRTHDAY INSIGHT', x0 + 28, noteY + 28);
 
         const summaryLine = dataset.isSingleYear
-          ? `${entry.label} fell on a ${entry.weekday} in ${dataset.name}, with ${entry.avgBirths.toLocaleString()} babies born that day (#${entry.rank} of ${dataset.totalDays}).`
-          : `${entry.label} ranks #${entry.rank} of ${dataset.totalDays} in ${dataset.name} (${dataset.years}) — ${entry.tier.description}`;
+          ? `${entry.label} fell on a ${entry.weekday} in ${dataset.name}, with ${entry.avgBirths.toLocaleString()} babies born that day (#${entry.rank} rarest of ${dataset.totalDays}).`
+          : `${entry.label} ranks #${entry.rank} rarest of ${dataset.totalDays} in ${dataset.name} (${dataset.years}) — ${entry.tier.description}`;
 
         ctx.font = `400 24px ${fontFamily}`;
         ctx.fillStyle = pal.textDim;

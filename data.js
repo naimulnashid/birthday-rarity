@@ -64,59 +64,59 @@ export const DATASET_LIST = DATASET_ORDER.map((id) => {
 
 const COUNTRY_NOTES = {
   all: {
-    '9-20': 'September 20 ranks #1 across the 7-country equal-weighted index (each country weighted 1/7, with New Zealand normalized from its resident-count dataset).',
-    '12-25': 'Christmas Day is the rarest everyday birthday across the combined 7-country index, dropping sharply in almost every country where elective deliveries pause on December 25.',
-    '2-29': 'Leap Day ranks #366 across all 7 countries combined because it occurs only once every four years.',
+    '9-20': 'September 20 is the most common birthday (#366 in rarity) across the 7-country equal-weighted index (each country weighted 1/7, with New Zealand normalized from its resident-count dataset).',
+    '12-25': 'Christmas Day is the rarest everyday birthday (#2, behind only Feb 29) across the combined 7-country index, dropping sharply where elective deliveries pause on December 25.',
+    '2-29': 'Leap Day ranks #1 rarest across all 7 countries combined because it occurs only once every four years.',
   },
   allWeighted: {
-    '9-19': 'September 19 ranks #1 when summing average daily births across all 6 daily-birth countries (28,137 births/day; excludes New Zealand’s resident-count dataset).',
-    '12-25': 'Christmas Day is the rarest everyday birthday across the 6 daily-birth countries combined, dropping steeply as hospitals avoid scheduled deliveries.',
-    '2-29': 'Leap Day ranks #366 across the 6 daily-birth countries combined because it occurs only once every four years.',
+    '9-19': 'September 19 is the most common birthday (#366 in rarity) when summing average daily births across all 6 daily-birth countries (28,137 births/day; excludes New Zealand’s resident-count dataset).',
+    '12-25': 'Christmas Day is the rarest everyday birthday (#2, behind only Feb 29) across the 6 daily-birth countries combined, dropping steeply as hospitals avoid scheduled deliveries.',
+    '2-29': 'Leap Day ranks #1 rarest across the 6 daily-birth countries combined because it occurs only once every four years.',
   },
   us: {
-    '9-9': 'September 9 is the #1 most common birthday in the United States—roughly 38 weeks (9 months) after mid-December and the winter holiday season.',
-    '7-7': 'July 7 is the only non-September date in the U.S. top 10, boosted by summer seasonality and parents scheduling deliveries on 7/7.',
+    '9-9': 'September 9 is the most common birthday (#366 in rarity) in the United States—roughly 38 weeks (9 months) after mid-December and the winter holiday season.',
+    '7-7': 'July 7 is the only non-September date among the 10 most common U.S. birthdays, boosted by summer seasonality and parents scheduling deliveries on 7/7.',
     '7-4': 'Independence Day creates the largest summer drop in U.S. births, contrasting sharply with July 7 just three days later.',
     '10-31': 'Halloween creates a noticeable dip in U.S. October births as fewer elective deliveries are scheduled on October 31.',
   },
   us1969: {
-    '9-16': 'September 16 was the #1 most common U.S. birthday during 1969–1988, part of the classic mid-September peak.',
-    '12-25': 'Even in 1969–1988, Christmas Day was the rarest everyday U.S. birthday, though the drop was noticeably smaller than in 1994–2014 as scheduled deliveries grew.',
+    '9-16': 'September 16 was the most common U.S. birthday (#366 in rarity) during 1969–1988, part of the classic mid-September peak.',
+    '12-25': 'Even in 1969–1988, Christmas Day was the rarest everyday U.S. birthday (#2), though the drop was noticeably smaller than in 1994–2014 as scheduled deliveries grew.',
     '7-4': 'Independence Day already showed a clear dip in 1969–1988, though less steep than in 1994–2014.',
   },
   br: {
-    '3-10': 'March 10 ranks #1 in Brazil across 1996–2018 (68.2M births), right in Brazil’s Southern Hemisphere autumn peak from March through May—opposite to the September peak in North America and Europe.',
-    '12-25': 'Christmas Day is Brazil’s rarest everyday birthday, with a steep drop driven by Brazil’s high rate of scheduled C-sections.',
+    '3-10': 'March 10 is the most common birthday (#366 in rarity) in Brazil across 1996–2018 (68.2M births), right in Brazil’s Southern Hemisphere autumn peak from March through May—opposite to the September peak in North America and Europe.',
+    '12-25': 'Christmas Day is Brazil’s rarest everyday birthday (#2), with a steep drop driven by Brazil’s high rate of scheduled C-sections.',
     '1-1': 'New Year’s Day sees one of Brazil’s sharpest delivery drops right after the late-December holiday period.',
     '11-2': 'All Souls’ Day (Finados) is a national public holiday in Brazil, producing a clear dip in early November births.',
     '9-7': 'Independence Day (Sete de Setembro) is a Brazilian national holiday with noticeably fewer scheduled deliveries.',
     '10-12': 'Our Lady of Aparecida (Nossa Senhora Aparecida) is a major national holiday in Brazil, showing a clear October dip.',
   },
   uk: {
-    '9-26': 'September 26 is the #1 most common birthday in England & Wales across 1995–2025, sitting roughly 9 months after the Christmas and New Year holiday period.',
+    '9-26': 'September 26 is the most common birthday (#366 in rarity) in England & Wales across 1995–2025, sitting roughly 9 months after the Christmas and New Year holiday period.',
     '12-26': 'Boxing Day is the second-rarest everyday birthday in England & Wales, right behind Christmas Day.',
     '1-1': 'New Year’s Day sees a sharp bank-holiday dip in England & Wales as elective inductions and C-sections are avoided.',
   },
   de: {
-    '8-8': 'August 8 ranks #1 in Germany across 2014–2025, sitting in Germany’s peak mid-summer birth wave (July through September).',
+    '8-8': 'August 8 is the most common birthday (#366 in rarity) in Germany across 2014–2025, sitting in Germany’s peak mid-summer birth wave (July through September).',
     '10-3': 'German Unity Day (Tag der Deutschen Einheit) is a federal public holiday, showing a sharp drop in scheduled deliveries.',
     '5-1': 'Labour Day (Tag der Arbeit) is a nationwide public holiday in Germany with noticeably fewer scheduled births.',
-    '12-25': 'Christmas Day is Germany’s rarest everyday birthday, closely followed by December 26 (Second Day of Christmas) and January 1.',
+    '12-25': 'Christmas Day is Germany’s rarest everyday birthday (#2), closely followed by December 26 (Second Day of Christmas) and January 1.',
   },
   fr: {
-    '9-20': 'September 20 ranks #1 in France (1998–2024), right in the peak late-September window roughly 9 months after the end-of-year holidays.',
+    '9-20': 'September 20 is the most common birthday (#366 in rarity) in France (1998–2024), right in the peak late-September window roughly 9 months after the end-of-year holidays.',
     '7-14': 'Bastille Day (14 juillet) is France’s national holiday, producing a sharp summer dip in scheduled births.',
     '5-1': 'Labour Day (1er mai) is a major French public holiday with one of the steepest birth drops of the spring.',
     '11-1': 'All Saints’ Day (Toussaint) is a public holiday in France, creating a clear dip at the start of November.',
   },
   nz: {
-    '9-27': 'September 27 is the #1 most common birthday in New Zealand (1980–2023), right in the peak late-September to early-October spring window.',
+    '9-27': 'September 27 is the most common birthday (#366 in rarity) in New Zealand (1980–2023), right in the peak late-September to early-October spring window.',
     '2-6': 'Waitangi Day is a New Zealand statutory public holiday, showing a clear drop in scheduled births compared to neighboring February dates.',
     '4-25': 'Anzac Day is a national public holiday in New Zealand, producing one of April’s lowest birth counts.',
   },
   my: {
-    '12-31': 'December 31 ranks #1 in Malaysia’s 1920–2022 registry—historically inflated by mid-20th-century birth records where unknown exact dates were registered at year-end.',
-    '1-1': 'January 1 ranks unusually high in Malaysia’s century-long dataset due to historical registrations assigning unknown birth dates to the start of the year.',
+    '12-31': 'December 31 is the most common birthday (#366 in rarity) in Malaysia’s 1920–2022 registry—historically inflated by mid-20th-century birth records where unknown exact dates were registered at year-end.',
+    '1-1': 'January 1 is unusually common in Malaysia’s century-long dataset due to historical registrations assigning unknown birth dates to the start of the year.',
     '8-31': 'August 31 is Malaysia’s Merdeka (Independence) Day, showing a distinct cultural and scheduling signature in national birth records.',
   },
 };
@@ -124,16 +124,16 @@ const COUNTRY_NOTES = {
 function getRarityTier(rank) {
   if (rank <= 30) {
     return {
-      id: 'peak',
-      label: 'Peak Season',
-      description: 'One of the most popular birthdays of the entire year.',
+      id: 'rare',
+      label: 'Ultra Rare',
+      description: 'Among the rarest birthdays of the entire year.',
     };
   }
   if (rank <= 110) {
     return {
-      id: 'common',
-      label: 'Very Common',
-      description: 'Well above the daily average—you share it with a big crowd.',
+      id: 'uncommon',
+      label: 'Uncommon',
+      description: 'Noticeably rarer than an average day on the calendar.',
     };
   }
   if (rank <= 255) {
@@ -145,15 +145,15 @@ function getRarityTier(rank) {
   }
   if (rank <= 335) {
     return {
-      id: 'uncommon',
-      label: 'Uncommon',
-      description: 'Noticeably rarer than an average day on the calendar.',
+      id: 'common',
+      label: 'Very Common',
+      description: 'Well above the daily average—you share it with a big crowd.',
     };
   }
   return {
-    id: 'rare',
-    label: 'Ultra Rare',
-    description: 'Among the rarest birthdays of the entire year.',
+    id: 'peak',
+    label: 'Peak Season',
+    description: 'One of the most popular birthdays of the entire year.',
   };
 }
 
@@ -221,13 +221,14 @@ export async function getYearDataset(id, year) {
     }
   }
 
-  const sorted = [...days].sort((a, b) => b.avgBirths - a.avgBirths || a.dayOfYear - b.dayOfYear);
+  const sorted = [...days].sort((a, b) => a.avgBirths - b.avgBirths || a.dayOfYear - b.dayOfYear);
   const totalYearBirths = days.reduce((sum, item) => sum + item.avgBirths, 0);
   const overallAvg = totalYearBirths / totalDays;
 
   sorted.forEach((item, idx) => {
-    item.rank = idx + 1;
-    item.commonalityPct = Math.round(((totalDays - item.rank) / (totalDays - 1)) * 100);
+    item.rank = idx + 1; // #1 = rarest, #365/#366 = most common
+    item.rarityPct = Math.round(((totalDays - item.rank) / (totalDays - 1)) * 100);
+    item.commonalityPct = 100 - item.rarityPct;
     item.shareOfYear = totalYearBirths > 0 ? item.avgBirths / totalYearBirths : 0;
     item.estimatedTwins = item.avgBirths;
     item.oneInN = item.shareOfYear > 0 ? Math.round(1 / item.shareOfYear) : 0;
@@ -267,9 +268,9 @@ export async function getYearDataset(id, year) {
     byKey,
     monthlyStats,
     overallAvg: Math.round(overallAvg),
-    mostCommon: sorted[0],
-    rarest: sorted[sorted.length - 1],
-    rarestAnnual: sorted[sorted.length - 1],
+    rarest: sorted[0],
+    rarestAnnual: sorted[0],
+    mostCommon: sorted[sorted.length - 1],
   };
 
   singleYearCache.set(cacheKey, built);
@@ -310,9 +311,9 @@ export function getDataset(id) {
 
   const sorted = [...days].sort((a, b) => {
     if (a.officialRank && b.officialRank && a.officialRank !== b.officialRank) {
-      return a.officialRank - b.officialRank;
+      return b.officialRank - a.officialRank;
     }
-    return b.avgBirths - a.avgBirths || a.dayOfYear - b.dayOfYear;
+    return a.avgBirths - b.avgBirths || a.dayOfYear - b.dayOfYear;
   });
 
   const totalAnnual = days.reduce((sum, item) => sum + item.avgBirths, 0);
@@ -322,8 +323,9 @@ export function getDataset(id) {
   const popInfo = COUNTRY_POPULATIONS[safeId] || COUNTRY_POPULATIONS.all;
 
   sorted.forEach((item, idx) => {
-    item.rank = item.officialRank || idx + 1;
-    item.commonalityPct = Math.round(((366 - item.rank) / 365) * 100);
+    item.rank = item.officialRank ? 367 - item.officialRank : idx + 1; // #1 = rarest, #366 = most common
+    item.rarityPct = Math.round(((366 - item.rank) / 365) * 100);
+    item.commonalityPct = 100 - item.rarityPct;
     item.shareOfYear = item.avgBirths / totalAnnual;
     item.estimatedTwins = Math.round(item.shareOfYear * popInfo.pop);
     item.oneInN = Math.round(1 / item.shareOfYear);
@@ -359,9 +361,9 @@ export function getDataset(id) {
     byKey,
     monthlyStats,
     overallAvg: raw.metricKind === 'index' ? 100 : Math.round(overallAvg),
-    mostCommon: sorted[0],
-    rarest: sorted[sorted.length - 1],
-    rarestAnnual: sorted[sorted.length - 2],
+    rarest: sorted[0],
+    rarestAnnual: sorted[1],
+    mostCommon: sorted[sorted.length - 1],
   };
 
   datasetCache.set(safeId, built);
@@ -383,7 +385,7 @@ export function getContextualFact(entry, dataset) {
     const weekendNote = entry.isWeekend
       ? ' Weekend dates typically have fewer scheduled inductions and C-sections, which shows up clearly as diagonal stripes on a single-year heatmap.'
       : '';
-    return `${entry.label} fell on a ${entry.weekday}. Across ${dataset.name}, ${entry.avgBirths.toLocaleString()} babies were born that day—ranking #${entry.rank} out of ${dataset.totalDays} days in ${dataset.selectedYear}.${weekendNote} Estimated conception window: around ${conception}.`;
+    return `${entry.label} fell on a ${entry.weekday}. Across ${dataset.name}, ${entry.avgBirths.toLocaleString()} babies were born that day—ranking #${entry.rank} rarest out of ${dataset.totalDays} days in ${dataset.selectedYear}.${weekendNote} Estimated conception window: around ${conception}.`;
   }
 
   const countrySpecific = COUNTRY_NOTES[dataset.id]?.[entry.key];
@@ -391,9 +393,9 @@ export function getContextualFact(entry, dataset) {
 
   if (entry.isLeapDay) {
     if (entry.leapYearBirths) {
-      return `Leap Day only appears once every four years. Across the ${dataset.leapYears} leap years in ${dataset.name} (${dataset.years}) it averaged ${entry.leapYearBirths.toLocaleString()} births per leap day, but occurring 1/4 as often makes it the rarest calendar birthday.`;
+      return `Leap Day only appears once every four years. Across the ${dataset.leapYears} leap years in ${dataset.name} (${dataset.years}) it averaged ${entry.leapYearBirths.toLocaleString()} births per leap day, making it the #1 rarest calendar birthday.`;
     }
-    return `Leap Day only appears once every four years, making February 29 the rarest calendar birthday in ${dataset.name} (${dataset.years}).`;
+    return `Leap Day only appears once every four years, making February 29 the #1 rarest calendar birthday in ${dataset.name} (${dataset.years}).`;
   }
 
   if (entry.key === '12-25') {
@@ -405,11 +407,11 @@ export function getContextualFact(entry, dataset) {
   }
 
   if (entry.day === 13) {
-    return `In ${dataset.name} (${dataset.years}), ${entry.label} ranks #${entry.rank} of 366. Many countries show a subtle dip on the 13th due to fewer scheduled deliveries. Estimated conception: around ${conception}.`;
+    return `In ${dataset.name} (${dataset.years}), ${entry.label} ranks #${entry.rank} rarest of 366. Many countries show a subtle dip on the 13th due to fewer scheduled deliveries. Estimated conception: around ${conception}.`;
   }
 
   if (dataset.id === 'allWeighted') {
-    return `Across the 6 daily-birth countries combined (US, England & Wales, Germany, France, Brazil & Malaysia; excludes NZ resident-count data), ${entry.label} averages ${entry.avgBirths.toLocaleString()} births/day (#${entry.rank} of 366). Estimated conception window: around ${conception}.`;
+    return `Across the 6 daily-birth countries combined (US, England & Wales, Germany, France, Brazil & Malaysia; excludes NZ resident-count data), ${entry.label} averages ${entry.avgBirths.toLocaleString()} births/day (#${entry.rank} rarest of 366). Estimated conception window: around ${conception}.`;
   }
 
   const metricPhrase =
@@ -419,5 +421,5 @@ export function getContextualFact(entry, dataset) {
         ? `an estimated ${entry.avgBirths.toLocaleString()} living ${dataset.name} residents (Stats NZ publishes resident counts rather than raw daily births)`
         : `an average of ${entry.avgBirths.toLocaleString()} births per day in ${dataset.name}`;
 
-  return `With ${metricPhrase} (${dataset.years}), ${entry.label} ranks #${entry.rank} out of 366. Estimated conception window: around ${conception}.`;
+  return `With ${metricPhrase} (${dataset.years}), ${entry.label} ranks #${entry.rank} rarest out of 366. Estimated conception window: around ${conception}.`;
 }

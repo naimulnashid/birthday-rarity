@@ -126,8 +126,8 @@
               <span>Surprise me</span>
             </button>
             <button type="button" class="chip-btn" id="btn-today" title="Jump to today (T)">Today</button>
-            <button type="button" class="chip-btn" id="btn-common">Most common</button>
             <button type="button" class="chip-btn" id="btn-rarest">Rarest</button>
+            <button type="button" class="chip-btn" id="btn-common">Most common</button>
           </div>
         </form>
       </div>
@@ -167,9 +167,9 @@
 
       <div class="meter-block">
         <div class="meter-labels">
-          <span class="meter-end" id="meter-rarest-label">Rarest (#366)</span>
+          <span class="meter-end">Rarest (#1)</span>
           <span class="meter-current" id="percentile-label">&mdash;</span>
-          <span class="meter-end">Most common (#1)</span>
+          <span class="meter-end" id="meter-common-label">Most common (#366)</span>
         </div>
         <div class="meter-track" aria-hidden="true">
           <div class="meter-thumb" id="meter-thumb"></div>
@@ -330,12 +330,12 @@
 
         <div class="extremes-columns">
           <div>
-            <h3 class="onyx-label extremes-subheading">Most common</h3>
-            <ol class="extremes-list" id="list-most-common" role="list"></ol>
+            <h3 class="onyx-label extremes-subheading">Rarest (#1&ndash;#10)</h3>
+            <ol class="extremes-list" id="list-rarest" role="list"></ol>
           </div>
           <div>
-            <h3 class="onyx-label extremes-subheading">Rarest</h3>
-            <ol class="extremes-list" id="list-rarest" role="list"></ol>
+            <h3 class="onyx-label extremes-subheading">Most common</h3>
+            <ol class="extremes-list" id="list-most-common" role="list"></ol>
           </div>
         </div>
       </section>
