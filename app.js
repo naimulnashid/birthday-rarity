@@ -24,15 +24,19 @@ const btnCommon = document.getElementById('btn-common');
 const btnRarest = document.getElementById('btn-rarest');
 const btnTheme = document.getElementById('btn-theme');
 
+const heroControlsRow = document.getElementById('hero-controls-row');
 const tierBadge = document.getElementById('tier-badge');
 const measureBadge = document.getElementById('measure-badge');
 const eraSwitch = document.getElementById('era-switch');
+const yearResetPill = document.getElementById('year-reset-pill');
+const yearResetLabel = document.getElementById('year-reset-label');
 const resultDateHeading = document.getElementById('result-date-heading');
 const rankNumber = document.getElementById('rank-number');
 const rankDenom = document.getElementById('rank-denom');
 const meterRarestLabel = document.getElementById('meter-rarest-label');
 const percentileLabel = document.getElementById('percentile-label');
 const meterThumb = document.getElementById('meter-thumb');
+const meterThumbCompare = document.getElementById('meter-thumb-compare');
 const statPrimaryLabel = document.getElementById('stat-primary-label');
 const statPrimaryUnit = document.getElementById('stat-primary-unit');
 const statUsBirths = document.getElementById('stat-us-births');
@@ -46,8 +50,16 @@ const statTierDesc = document.getElementById('stat-tier-desc');
 const statConception = document.getElementById('stat-conception');
 const resultFact = document.getElementById('result-fact');
 
-const btnCopy = document.getElementById('btn-copy');
 const btnOpenCard = document.getElementById('btn-open-card');
+const btnCompare = document.getElementById('btn-compare');
+const comparePanel = document.getElementById('compare-panel');
+const compareMonthSelect = document.getElementById('compare-month-select');
+const compareDaySelect = document.getElementById('compare-day-select');
+const btnCompareClear = document.getElementById('btn-compare-clear');
+const compareSummary = document.getElementById('compare-summary');
+
+const worldGrid = document.getElementById('world-grid');
+const worldSummary = document.getElementById('world-summary');
 
 const shareDialog = document.getElementById('share-dialog');
 const btnCloseCard = document.getElementById('btn-close-card');
@@ -59,8 +71,11 @@ const btnCardCopy = document.getElementById('btn-card-copy');
 const btnCardDownload = document.getElementById('btn-card-download');
 const btnCardShare = document.getElementById('btn-card-share');
 
+const heatmapFigure = document.getElementById('heatmap-figure');
 const heatmapGrid = document.getElementById('heatmap-grid');
+const heatmapTooltip = document.getElementById('heatmap-tooltip');
 const heatmapSummary = document.getElementById('heatmap-summary');
+const datasetSourceNote = document.getElementById('dataset-source-note');
 const inspectorDate = document.getElementById('inspector-date');
 const inspectorRank = document.getElementById('inspector-rank');
 const inspectorBirths = document.getElementById('inspector-births');
@@ -73,12 +88,15 @@ const footerYear = document.getElementById('footer-year');
 const toastEl = document.getElementById('toast');
 const liveAnnouncer = document.getElementById('live-announcer');
 
+const WORLD_COUNTRIES = ['us', 'uk', 'de', 'fr', 'br', 'nz', 'my'];
+
 let currentDatasetId = 'allWeighted';
 let currentYear = null; // null = All years, or integer year
 let currentDataset = getDataset(currentDatasetId);
 let currentKey = '9-9';
+let compareKey = null; // Optional 2nd birthday for side-by-side comparison
 let cardFormat = 'square';
-let cardTheme = 'dark';
+let cardTheme = 'light';
 
 const cellMap = new Map();
 let announceTimer = null;
@@ -297,6 +315,7 @@ async function selectYear(yearValue) {
   const baseDataset = getDataset(currentDatasetId);
   const parsed = yearValue ? Number(yearValue) : null;
   currentYear = parsed && baseDataset.availableYears?.includes(parsed) ? parsed : null;
+  yearSelect.value = currentYear ? String(currentYear) : '';
 
   if (currentYear) {
     currentDataset = await getYearDataset(currentDatasetId, currentYear);
@@ -307,12 +326,24 @@ async function selectYear(yearValue) {
   applyDatasetToView({ updateUrl: true, announceChange: true });
 }
 
+function syncHeroControlsRow() {
+  if (currentYear) {
+    yearResetPill.hidden = false;
+    yearResetLabel.textContent = `Showing ${currentYear}`;
+  } else {
+    yearResetPill.hidden = true;
+  }
+  heroControlsRow.hidden = eraSwitch.hidden && measureBadge.hidden && yearResetPill.hidden;
+}
+
 function applyDatasetToView({ updateUrl = true, announceChange = false } = {}) {
+  syncHeroControlsRow();
   statPrimaryLabel.textContent = currentDataset.metricLabel;
   statPrimaryUnit.textContent = currentDataset.metricUnit;
   heatmapSummary.textContent = currentDataset.isSingleYear
     ? `${currentDataset.name} · ${currentDataset.selectedYear} (${currentDataset.totalDays} days) · 12-step violet scale`
     : `${currentDataset.name} (${currentDataset.years}) · 12-step violet scale`;
+  datasetSourceNote.textContent = `Source: ${currentDataset.source}`;
 
   updateHeatmapCells();
   renderMonthlyBars();
@@ -371,6 +402,27 @@ function populateDaySelect(monthIndex, selectedDay) {
 /* ==========================================================================
    Heatmap Rendering & Updating
    ========================================================================== */
+function showCellTooltip(btn, entry) {
+  const figRect = heatmapFigure.getBoundingClientRect();
+  const cellRect = btn.getBoundingClientRect();
+  const rawLeft = cellRect.left - figRect.left + cellRect.width / 2;
+  const clampedLeft = Math.min(figRect.width - 110, Math.max(110, rawLeft));
+  const top = cellRect.top - figRect.top;
+
+  const valText = currentDataset.isSingleYear
+    ? `${entry.avgBirths.toLocaleString()} births`
+    : formatValueWithUnit(entry.avgBirths, currentDataset);
+
+  heatmapTooltip.innerHTML = `<strong>${entry.shortLabel}</strong> <span class="tt-rank">#${entry.rank}</span> <span class="tt-muted">&middot; ${valText}</span>`;
+  heatmapTooltip.style.left = `${clampedLeft}px`;
+  heatmapTooltip.style.top = `${top}px`;
+  heatmapTooltip.hidden = false;
+}
+
+function hideCellTooltip() {
+  heatmapTooltip.hidden = true;
+}
+
 function buildHeatmapSkeleton() {
   const frag = document.createDocumentFragment();
 
@@ -413,12 +465,19 @@ function buildHeatmapSkeleton() {
 
       btn.addEventListener('mouseenter', () => {
         const entry = currentDataset.byKey.get(key);
-        if (entry) updateInspector(entry);
+        if (entry) {
+          updateInspector(entry);
+          showCellTooltip(btn, entry);
+        }
       });
       btn.addEventListener('focus', () => {
         const entry = currentDataset.byKey.get(key);
-        if (entry) updateInspector(entry);
+        if (entry) {
+          updateInspector(entry);
+          showCellTooltip(btn, entry);
+        }
       });
+      btn.addEventListener('blur', hideCellTooltip);
       btn.addEventListener('click', () => {
         if (!currentDataset.byKey.has(key)) return;
         selectBirthday(m.index, d, { announceSelection: true });
@@ -432,6 +491,7 @@ function buildHeatmapSkeleton() {
   heatmapGrid.appendChild(frag);
 
   heatmapGrid.addEventListener('mouseleave', () => {
+    hideCellTooltip();
     const selected = currentDataset.byKey.get(currentKey);
     if (selected) updateInspector(selected);
   });
@@ -482,7 +542,8 @@ function updateHeatmapCells() {
     btn.disabled = false;
     const step = getHeatStep(entry.rank, currentDataset.totalDays);
     const selected = key === currentKey;
-    btn.className = `heatmap-cell hm-${step}${selected ? ' is-selected' : ''}`;
+    const compared = Boolean(compareKey && key === compareKey && key !== currentKey);
+    btn.className = `heatmap-cell hm-${step}${selected ? ' is-selected' : ''}${compared ? ' is-compared' : ''}`;
     btn.setAttribute(
       'aria-label',
       `${entry.label} (${currentDataset.name}): rank ${entry.rank} of ${currentDataset.totalDays}, ${formatValueWithUnit(entry.avgBirths, currentDataset)}`
@@ -523,10 +584,11 @@ function renderMonthlyBars() {
   monthBarsContainer.innerHTML = '';
   const frag = document.createDocumentFragment();
   for (const m of monthlyStats) {
-    const row = document.createElement('div');
+    const row = document.createElement('button');
+    row.type = 'button';
     row.className = 'month-row';
     row.dataset.month = String(m.index);
-    row.style.cursor = 'pointer';
+    row.setAttribute('aria-pressed', 'false');
 
     const pct = Math.max(10, Math.round(((m.avgDailyBirths - minVal) / (maxVal - minVal)) * 100));
 
@@ -580,6 +642,133 @@ function renderExtremes() {
 }
 
 /* ==========================================================================
+   Around the World Comparison Strip
+   ========================================================================== */
+function renderWorldComparison(month, day) {
+  const key = `${month}-${day}`;
+  const activeParent = getParentCountryId(currentDatasetId);
+  const items = [];
+
+  for (const id of WORLD_COUNTRIES) {
+    const ds = getDataset(id);
+    const entry = ds.byKey.get(key);
+    if (!entry) continue;
+    items.push({ ds, entry });
+  }
+
+  items.sort((a, b) => a.entry.rank - b.entry.rank);
+
+  if (items.length > 0) {
+    const top = items[0];
+    const bottom = items[items.length - 1];
+    worldSummary.textContent = `Most common in ${top.ds.shortName} (#${top.entry.rank}) · Rarest in ${bottom.ds.shortName} (#${bottom.entry.rank})`;
+  }
+
+  worldGrid.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (const { ds, entry } of items) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.role = 'listitem';
+    const isCurrent = activeParent === ds.id;
+    btn.className = `world-tile${isCurrent ? ' is-current' : ''}`;
+    btn.title = `Switch to ${ds.name} (${ds.years})`;
+    const step = getHeatStep(entry.rank, ds.totalDays);
+    const barW = Math.max(8, entry.commonalityPct);
+
+    btn.innerHTML = `
+      <span class="world-tile-country">${ds.shortName}</span>
+      <span class="world-tile-rank">#${entry.rank}</span>
+      <span class="world-tile-bar" aria-hidden="true">
+        <span class="world-tile-bar-fill hm-${step}" style="width: ${barW}%"></span>
+      </span>
+      <span class="world-tile-delta">${formatSignedPercent(entry.vsAveragePct)}</span>
+    `;
+
+    btn.addEventListener('click', () => {
+      if (activeParent === ds.id) return;
+      selectCountry(ds.id, { preserveYear: false, announceChange: true });
+    });
+
+    frag.appendChild(btn);
+  }
+  worldGrid.appendChild(frag);
+}
+
+/* ==========================================================================
+   Compare a 2nd Birthday
+   ========================================================================== */
+function populateCompareSelects(month, day) {
+  if (compareMonthSelect.options.length === 0) {
+    const frag = document.createDocumentFragment();
+    for (const m of MONTHS) {
+      const opt = document.createElement('option');
+      opt.value = String(m.index);
+      opt.textContent = m.name;
+      frag.appendChild(opt);
+    }
+    compareMonthSelect.appendChild(frag);
+  }
+  compareMonthSelect.value = String(month);
+
+  const maxD = getMaxDaysForMonth(month);
+  const clamped = Math.min(day, maxD);
+  compareDaySelect.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (let d = 1; d <= maxD; d++) {
+    const opt = document.createElement('option');
+    opt.value = String(d);
+    opt.textContent = String(d);
+    frag.appendChild(opt);
+  }
+  compareDaySelect.appendChild(frag);
+  compareDaySelect.value = String(clamped);
+  return `${month}-${clamped}`;
+}
+
+function updateCompareUI() {
+  for (const [key, btn] of cellMap.entries()) {
+    btn.classList.toggle('is-compared', Boolean(compareKey && key === compareKey && key !== currentKey));
+  }
+
+  if (!compareKey) {
+    meterThumbCompare.hidden = true;
+    compareSummary.textContent = '';
+    btnCompare.classList.remove('is-active');
+    btnCompare.setAttribute('aria-expanded', 'false');
+    return;
+  }
+
+  const primary = currentDataset.byKey.get(currentKey);
+  const secondary = currentDataset.byKey.get(compareKey);
+  if (!primary || !secondary) {
+    meterThumbCompare.hidden = true;
+    compareSummary.textContent = 'Selected comparison date does not occur in this year.';
+    return;
+  }
+
+  btnCompare.classList.add('is-active');
+  btnCompare.setAttribute('aria-expanded', 'true');
+
+  const cmpThumbPct = Math.min(98, Math.max(2, secondary.commonalityPct));
+  meterThumbCompare.style.left = `${cmpThumbPct}%`;
+  meterThumbCompare.hidden = false;
+
+  if (primary.key === secondary.key) {
+    compareSummary.innerHTML = `<strong>${secondary.label}</strong> is the same date (#${secondary.rank}). Pick a different birthday to compare.`;
+    return;
+  }
+
+  const diff = secondary.rank - primary.rank;
+  const absDiff = Math.abs(diff);
+  const relation = diff > 0
+    ? `${absDiff} ${absDiff === 1 ? 'spot' : 'spots'} rarer than ${primary.shortLabel}`
+    : `${absDiff} ${absDiff === 1 ? 'spot' : 'spots'} more common than ${primary.shortLabel}`;
+
+  compareSummary.innerHTML = `<strong>${secondary.label}</strong> ranks <strong>#${secondary.rank}</strong> (${formatValueWithUnit(secondary.avgBirths, currentDataset)}) &mdash; ${relation}.`;
+}
+
+/* ==========================================================================
    Selection & State Sync
    ========================================================================== */
 function selectBirthday(month, day, { updateUrl = true, announceSelection = false } = {}) {
@@ -607,6 +796,9 @@ function selectBirthday(month, day, { updateUrl = true, announceSelection = fals
   const totalDays = currentDataset.totalDays;
   tierBadge.textContent = entry.weekday ? `${entry.weekday} · ${entry.tier.label}` : entry.tier.label;
   resultDateHeading.textContent = entry.label;
+  rankNumber.classList.remove('is-updating');
+  void rankNumber.offsetWidth;
+  rankNumber.classList.add('is-updating');
   rankNumber.textContent = `#${entry.rank}`;
   rankDenom.textContent = currentDataset.isSingleYear
     ? `of ${totalDays} days in ${currentDataset.selectedYear}`
@@ -626,7 +818,7 @@ function selectBirthday(month, day, { updateUrl = true, announceSelection = fals
   } else {
     const pctText = entry.commonalityPct === 0 ? '<1' : String(entry.commonalityPct);
     percentileLabel.textContent = currentDataset.isSingleYear
-      ? `Busiest than ${pctText}% of days in ${currentDataset.selectedYear}`.replace('Busiest', 'Busier')
+      ? `Busier than ${pctText}% of days in ${currentDataset.selectedYear}`
       : `More common than ${pctText}% of birthdays`;
   }
 
@@ -658,14 +850,20 @@ function selectBirthday(month, day, { updateUrl = true, announceSelection = fals
   }
 
   statVsAvg.textContent = formatSignedPercent(entry.vsAveragePct);
+  statVsAvg.classList.toggle('is-positive', entry.vsAveragePct > 0.05);
+  statVsAvg.classList.toggle('is-negative', entry.vsAveragePct < -0.05);
   statTierDesc.textContent = entry.tier.description;
   statConception.textContent = `Est. conception: ~${getConceptionWindow(entry.month, entry.day)}`;
   resultFact.textContent = getContextualFact(entry, currentDataset);
 
   updateInspector(entry);
+  renderWorldComparison(entry.month, entry.day);
+  updateCompareUI();
 
   monthBarsContainer.querySelectorAll('.month-row').forEach((row) => {
-    row.classList.toggle('is-active-month', Number(row.dataset.month) === entry.month);
+    const isActive = Number(row.dataset.month) === entry.month;
+    row.classList.toggle('is-active-month', isActive);
+    row.setAttribute('aria-pressed', isActive ? 'true' : 'false');
   });
 
   document.querySelectorAll('.extreme-btn').forEach((btn) => {
@@ -696,27 +894,6 @@ function selectBirthday(month, day, { updateUrl = true, announceSelection = fals
   if (announceSelection) {
     announce(`Selected ${entry.label} in ${currentDataset.name}, rank ${entry.rank} of ${totalDays}.`);
   }
-}
-
-/* ==========================================================================
-   Clipboard Helpers
-   ========================================================================== */
-async function copyText(text, toastMessage) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    ta.remove();
-  }
-
-  showToast(toastMessage);
-  announce(toastMessage);
 }
 
 /* ==========================================================================
@@ -782,10 +959,24 @@ function syncCardFormatButtons() {
   });
 }
 
+function supportsNativeFileShare() {
+  if (!navigator.share || !navigator.canShare) return false;
+  try {
+    const probe = new File([''], 'card.png', { type: 'image/png' });
+    return navigator.canShare({ files: [probe] });
+  } catch {
+    return false;
+  }
+}
+
 async function openShareDialog() {
   cardTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   syncCardThemeButtons();
   syncCardFormatButtons();
+
+  const nativeShare = supportsNativeFileShare();
+  btnCardShare.hidden = !nativeShare;
+  btnCardDownload.className = nativeShare ? 'secondary-btn' : 'primary-btn';
 
   if (document.fonts && document.fonts.ready) {
     await document.fonts.ready;
@@ -906,6 +1097,48 @@ function init() {
     selectYear(yearSelect.value);
   });
 
+  yearResetPill.addEventListener('click', () => {
+    selectYear('');
+  });
+
+  btnCompare.addEventListener('click', () => {
+    const opening = comparePanel.hidden;
+    comparePanel.hidden = !opening;
+    if (opening) {
+      if (!compareKey) {
+        const fallback = currentKey === currentDataset.mostCommon.key
+          ? currentDataset.rarest
+          : currentDataset.mostCommon;
+        compareKey = populateCompareSelects(fallback.month, fallback.day);
+      }
+      updateCompareUI();
+      compareMonthSelect.focus();
+    } else {
+      compareKey = null;
+      updateCompareUI();
+    }
+  });
+
+  compareMonthSelect.addEventListener('change', () => {
+    const m = Number(compareMonthSelect.value);
+    const d = Number(compareDaySelect.value) || 1;
+    compareKey = populateCompareSelects(m, d);
+    updateCompareUI();
+  });
+
+  compareDaySelect.addEventListener('change', () => {
+    const m = Number(compareMonthSelect.value);
+    const d = Number(compareDaySelect.value);
+    compareKey = `${m}-${d}`;
+    updateCompareUI();
+  });
+
+  btnCompareClear.addEventListener('click', () => {
+    compareKey = null;
+    comparePanel.hidden = true;
+    updateCompareUI();
+  });
+
   btnRandom.addEventListener('click', () => {
     const randomEntry =
       currentDataset.sorted[Math.floor(Math.random() * currentDataset.sorted.length)];
@@ -929,20 +1162,33 @@ function init() {
     });
   });
 
-  btnCopy.addEventListener('click', () => {
-    const entry = currentDataset.byKey.get(currentKey);
-    if (!entry) return;
-    let summary;
-    if (currentDataset.isSingleYear) {
-      summary = `On ${entry.label} (${entry.weekday}) in ${currentDataset.name}, ${entry.avgBirths.toLocaleString()} babies were born — ranking #${entry.rank} of ${currentDataset.totalDays} days in ${currentDataset.selectedYear}.`;
-    } else {
-      const twinsText =
-        currentDataset.metricKind === 'residents'
-          ? `~${entry.avgBirths.toLocaleString()} residents (1 in ${entry.oneInN.toLocaleString()})`
-          : `~${formatCompactCount(entry.estimatedTwins)} people ${currentDataset.popInfo.scopeText}`;
-      summary = `In ${currentDataset.name} (${currentDataset.years}), ${entry.label} ranks #${entry.rank} of 366 (${entry.tier.label}) — shared by ${twinsText}.`;
+  // Keyboard shortcuts: R (random), T (today), S (share card), [ / ] (prev/next day)
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (shareDialog.open) return;
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+    if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      btnRandom.click();
+    } else if (e.key === 't' || e.key === 'T') {
+      e.preventDefault();
+      btnToday.click();
+    } else if (e.key === 's' || e.key === 'S') {
+      e.preventDefault();
+      openShareDialog();
+    } else if (e.key === '[' || e.key === ']') {
+      e.preventDefault();
+      const list = currentDataset.days;
+      const idx = list.findIndex((item) => item.key === currentKey);
+      if (idx === -1) return;
+      const nextIdx = e.key === ']'
+        ? (idx + 1) % list.length
+        : (idx - 1 + list.length) % list.length;
+      const target = list[nextIdx];
+      selectBirthday(target.month, target.day, { announceSelection: true });
     }
-    copyText(summary, `Copied ${currentDataset.shortName} result for ${entry.label}`);
   });
 
   const params = new URLSearchParams(window.location.search);

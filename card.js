@@ -244,6 +244,35 @@ export function renderShareCard(canvas, { dataset, entry, name = '', format = 's
   roundRect(ctx, cardX, cardY, cardW, cardH, 24);
   ctx.fillStyle = pal.surface;
   ctx.fill();
+
+  // Subtle clipped top violet hairline + ambient radial glow behind rank
+  ctx.save();
+  roundRect(ctx, cardX, cardY, cardW, cardH, 24);
+  ctx.clip();
+
+  const glowRadius = isWide ? 360 : isStory ? 460 : 420;
+  const glow = ctx.createRadialGradient(
+    cardX + cardW * 0.88,
+    cardY + (isWide ? 110 : 180),
+    0,
+    cardX + cardW * 0.88,
+    cardY + (isWide ? 110 : 180),
+    glowRadius
+  );
+  glow.addColorStop(0, pal.accentDim);
+  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(cardX, cardY, cardW, cardH);
+
+  const barGrad = ctx.createLinearGradient(cardX, 0, cardX + cardW, 0);
+  barGrad.addColorStop(0, pal.hm[4]);
+  barGrad.addColorStop(0.5, pal.accent);
+  barGrad.addColorStop(1, pal.hm[11]);
+  ctx.fillStyle = barGrad;
+  ctx.fillRect(cardX, cardY, cardW, 5);
+  ctx.restore();
+
+  roundRect(ctx, cardX, cardY, cardW, cardH, 24);
   ctx.strokeStyle = pal.borderStrong;
   ctx.lineWidth = 2;
   ctx.stroke();
@@ -514,16 +543,28 @@ export function renderShareCard(canvas, { dataset, entry, name = '', format = 's
     }
   }
 
-  // Footer Attribution
-  ctx.font = `400 ${isWide ? 15 : 17}px ${fontFamily}`;
+  // Footer Attribution (width-aware truncation so it never collides with right brand)
+  const footerFontSize = isWide ? 15 : 17;
+  ctx.font = `600 ${footerFontSize}px ${fontFamily}`;
+  const brandLabelW = ctx.measureText('Birthday Rarity').width;
+  const maxSourceW = innerW - brandLabelW - 28;
+
+  ctx.font = `400 ${footerFontSize}px ${fontFamily}`;
+  let sourceText = `Source: ${dataset.source}`;
+  if (ctx.measureText(sourceText).width > maxSourceW) {
+    while (sourceText.length > 12 && ctx.measureText(`${sourceText}…`).width > maxSourceW) {
+      sourceText = sourceText.slice(0, -1);
+    }
+    sourceText = `${sourceText.trimEnd()}…`;
+  }
+
   ctx.fillStyle = pal.textFaint;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  const sourceText = dataset.source.length > 78 ? dataset.source.slice(0, 75) + '…' : dataset.source;
   ctx.fillText(sourceText, x0, footerY + 14);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = pal.accentBright;
-  ctx.font = `600 ${isWide ? 15 : 17}px ${fontFamily}`;
+  ctx.font = `600 ${footerFontSize}px ${fontFamily}`;
   ctx.fillText('Birthday Rarity', x0 + innerW, footerY + 14);
 }

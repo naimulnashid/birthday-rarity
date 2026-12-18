@@ -199,17 +199,6 @@ h3 {
   font-weight: 600;
 }
 
-.tab-years {
-  font-size: var(--fs-caption);
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.tab-btn.is-active .tab-years {
-  color: var(--accent-bright);
-  opacity: 0.85;
-}
-
 .brand {
   display: inline-flex;
   align-items: center;
@@ -351,6 +340,28 @@ h1:focus {
   gap: var(--space-3);
 }
 
+.picker-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+
+.picker-bar:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card), 0 0 0 3px var(--accent-dim);
+}
+
+.picker-prompt {
+  color: var(--accent-bright);
+  white-space: nowrap;
+}
+
 .picker-selects {
   display: inline-flex;
   align-items: center;
@@ -460,6 +471,14 @@ h1:focus {
 /* ==========================================================================
    Hero Headline Card
    ========================================================================== */
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(420px 240px at 96% 6%, var(--accent-dim), transparent 70%),
+    var(--surface);
+}
+
 .hero-top {
   display: flex;
   flex-wrap: wrap;
@@ -478,7 +497,45 @@ h1:focus {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.hero-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
   margin-bottom: var(--space-3);
+}
+
+.hero-controls-row[hidden] {
+  display: none;
+}
+
+.year-reset-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 28px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent-bright);
+  font-family: inherit;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.year-reset-pill:hover {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.year-reset-pill[hidden] {
+  display: none;
 }
 
 .tier-badge {
@@ -636,7 +693,19 @@ h1:focus {
   border: 3px solid var(--text);
   transform: translate(-50%, -50%);
   box-shadow: var(--shadow-pop);
+  z-index: 2;
   transition: left var(--dur-slow) var(--ease);
+}
+
+.meter-thumb-compare {
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--accent-teal);
+  z-index: 1;
+}
+
+.meter-thumb-compare[hidden] {
+  display: none;
 }
 
 .hero-footer {
@@ -658,6 +727,101 @@ h1:focus {
   font-size: var(--fs-small);
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
+}
+
+/* Compare 2nd Birthday Panel */
+.compare-panel {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.compare-panel[hidden] {
+  display: none;
+}
+
+.compare-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.compare-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-dim);
+}
+
+.compare-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-teal);
+  flex-shrink: 0;
+}
+
+.compare-selects {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.compare-selects select {
+  min-block-size: 34px;
+  padding: 0 var(--space-3);
+  font-family: inherit;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.compare-selects select:focus-visible {
+  outline: none;
+  border-color: var(--accent-teal);
+  box-shadow: 0 0 0 3px var(--accent-teal-dim);
+}
+
+.compare-clear-btn {
+  min-block-size: 34px;
+  padding: 0 var(--space-3);
+}
+
+.compare-summary {
+  font-size: var(--fs-small);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-summary strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Subtle refresh transition on data change */
+.is-updating {
+  animation: onyx-fade-up var(--dur-fast) var(--ease);
+}
+
+@keyframes onyx-fade-up {
+  from {
+    opacity: 0.65;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ==========================================================================
@@ -701,8 +865,16 @@ h1:focus {
 }
 
 .score-unit {
-  font-size: 0.42em;
+  font-size: var(--fs-small);
   font-weight: 500;
+  color: var(--text-dim);
+}
+
+#stat-vs-avg.is-positive {
+  color: var(--accent-bright);
+}
+
+#stat-vs-avg.is-negative {
   color: var(--text-dim);
 }
 
@@ -713,7 +885,90 @@ h1:focus {
 }
 
 /* ==========================================================================
-   366-Day Calendar Heatmap (12-Step Rainbow, Fluid Squares, No Scrollbar)
+   Around the World Comparison Strip
+   ========================================================================== */
+.world-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.world-tile {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.world-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.world-tile.is-current {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.world-tile-country {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.world-tile.is-current .world-tile-country {
+  color: var(--accent-bright);
+}
+
+.world-tile-rank {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.world-tile-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  overflow: hidden;
+}
+
+.world-tile-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width var(--dur-slow) var(--ease);
+}
+
+.world-tile-delta {
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   366-Day Calendar Heatmap (12-Step Monochrome Violet, Fluid Squares)
    ========================================================================== */
 .inspector-readout {
   display: inline-flex;
@@ -741,6 +996,41 @@ h1:focus {
 
 .heatmap-figure {
   margin: 0;
+  position: relative;
+}
+
+.heatmap-tooltip {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--popover);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text);
+  transform: translate(-50%, -100%);
+  margin-top: -8px;
+}
+
+.heatmap-tooltip[hidden] {
+  display: none;
+}
+
+.heatmap-tooltip strong {
+  font-weight: 600;
+}
+
+.heatmap-tooltip .tt-rank {
+  color: var(--accent-bright);
+  font-weight: 600;
+}
+
+.heatmap-tooltip .tt-muted {
+  color: var(--text-dim);
 }
 
 .heatmap-scroll {
@@ -799,6 +1089,12 @@ h1:focus {
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text);
 }
 
+.heatmap-cell.is-compared {
+  transform: scale(1.12);
+  z-index: 2;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-teal);
+}
+
 .heatmap-cell.is-unavailable {
   background: var(--hm-none);
   border: 1px solid var(--hm-none-ring);
@@ -842,6 +1138,21 @@ h1:focus {
   color: var(--text-faint);
 }
 
+.mobile-swipe-hint {
+  display: none;
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  color: var(--accent-bright);
+}
+
+.dataset-source-note {
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+}
+
 .legend {
   display: inline-flex;
   align-items: center;
@@ -877,6 +1188,12 @@ h1:focus {
 }
 
 .month-row {
+  appearance: none;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
   display: grid;
   grid-template-columns: 2.8rem 1fr 4.2rem;
   align-items: center;
@@ -885,7 +1202,13 @@ h1:focus {
   font-variant-numeric: tabular-nums;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
+  cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease);
+}
+
+.month-row:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .month-row:hover {
@@ -1148,6 +1471,17 @@ h1:focus {
   margin-top: var(--space-3);
 }
 
+.dialog-actions [hidden] {
+  display: none;
+}
+
+/* Medium screens: wrap 7-country comparison grid cleanly */
+@media (max-width: 1024px) {
+  .world-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* ==========================================================================
    Smartphone & Narrow Screen Optimization (360px–768px, e.g. FHD+ 1080x2400)
    ========================================================================== */
@@ -1209,7 +1543,10 @@ h1:focus {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding-bottom: 2px;
+    padding-right: var(--space-5);
     gap: var(--space-1);
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
   }
 
   .topbar-tabs::-webkit-scrollbar {
@@ -1240,6 +1577,14 @@ h1:focus {
     flex-direction: column;
     align-items: stretch;
     gap: var(--space-2);
+  }
+
+  .picker-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    width: 100%;
   }
 
   .picker-selects {
@@ -1301,9 +1646,28 @@ h1:focus {
     width: 100%;
   }
 
-  .hero-footer-actions .secondary-btn {
+  .hero-footer-actions .chip-btn {
     width: 100%;
-    min-block-size: 44px;
+    justify-content: center;
+    min-block-size: 40px;
+  }
+
+  .compare-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .compare-controls {
+    width: 100%;
+  }
+
+  .compare-selects {
+    flex: 1;
+  }
+
+  .compare-selects select {
+    flex: 1;
+    min-block-size: 40px;
   }
 
   .score-grid {
@@ -1311,11 +1675,43 @@ h1:focus {
     gap: var(--space-3);
   }
 
+  .world-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: var(--space-2);
+    padding-right: var(--space-4);
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+  }
+
+  .world-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .world-tile {
+    flex: 0 0 128px;
+  }
+
+  .mobile-swipe-hint {
+    display: inline-block;
+  }
+
+  .heatmap-tooltip {
+    display: none !important;
+  }
+
   .card-head {
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-1);
     margin-bottom: var(--space-3);
+  }
+
+  .card-head-stat {
+    white-space: normal;
   }
 
   .inspector-readout {
