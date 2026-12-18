@@ -12,11 +12,11 @@ An interactive 366-day birthday frequency explorer built on official open-govern
 ## Screenshots
 
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/overview-light.png">
-  <img src="docs/screenshots/overview-dark.png" alt="Birthday Rarity showing September 19 ranked #1 of 366 days on the Combined birth-weighted dataset, with score cards, 12-step monochrome violet 366-day heatmap, monthly bar chart, and Top 10 / Bottom 10 extremes" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
+  <img src="docs/screenshots/overview-light.png" alt="Birthday Rarity showing February 29 ranked #1 rarest of 366 days on the Combined birth-weighted dataset, with score cards, Around the world 7-country comparison, 12-step monochrome violet 366-day heatmap, monthly bar chart, and Rarest / Most common extremes" width="100%">
 </picture>
 
-*Captured from the real public open-government birth datasets (`?country=allWeighted&m=9&d=19`) in both Onyx dark and light themes.*
+*Captured at 2x Retina from the real public open-government birth datasets (`?country=allWeighted&m=2&d=29`) in both Onyx light (default) and dark themes.*
 
 ## Features
 
