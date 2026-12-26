@@ -22,17 +22,5 @@ jobs:
       - name: Verify generated datasets are up to date
         run: git diff --exit-code datasets.generated.js data/years/
 
-      - name: Validate all 366-day datasets
-        run: |
-          node -e "
-          import('./data.js').then(({DATASET_ORDER, getDataset}) => {
-            for (const id of [...DATASET_ORDER, 'all', 'us1969']) {
-              const ds = getDataset(id);
-              if (ds.days.length !== 366) throw new Error(id + ' expected 366 days, got ' + ds.days.length);
-              if (ds.days.some(d => !Number.isFinite(d.avgBirths) || d.avgBirths <= 0)) {
-                throw new Error(id + ' has invalid birth counts');
-              }
-            }
-            console.log('All datasets validated cleanly.');
-          });
-          "
+      - name: Tests
+        run: node --test "tests/*.test.mjs"

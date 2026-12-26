@@ -14,5 +14,6 @@ Contributions, bug reports, and additional official daily birth datasets are wel
 3. If you add or update raw source files under `data/`, update `scripts/build-data.mjs` and run:
    ```bash
    node scripts/build-data.mjs
+   node --test "tests/*.test.mjs"
    ```
 4. Verify your changes in both dark and light themes with zero console errors before opening a pull request.

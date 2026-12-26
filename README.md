@@ -90,8 +90,8 @@ Run all commands from the repository root (`birthday-rarity/`) in PowerShell or 
 # Rebuild datasets.generated.js and data/years/*.json from raw files in data/
 node scripts/build-data.mjs
 
-# Validate all 366-day datasets load cleanly with no missing values
-node -e "import('./data.js').then(({DATASET_ORDER, getDataset}) => { for (const id of [...DATASET_ORDER, 'all', 'us1969']) { const ds = getDataset(id); console.log(id, ds.days.length, ds.mostCommon.shortLabel); } })"
+# Check the ranks, shares and written notes against the data
+node --test "tests/*.test.mjs"
 ```
 
 ## Contributing, license and support
